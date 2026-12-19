@@ -1,0 +1,33 @@
+# Smoke and import check only; no test suite exists; the app needs Windows and WSL2 to actually run.
+name: Smoke check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Byte-compile sources
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m compileall -q backend gui main.py
+      - name: Import backend
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -c "import backend, backend.machine_profile, backend.wsl_bridge; print('backend imports OK')"
